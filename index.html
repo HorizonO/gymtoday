@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>增肌减脂训练计划 · 上下肢分化 · 含采购清单</title>
+<style>
+:root{
+  --bg:#f4f5f6; --card:#ffffff; --ink:#2d3742; --muted:#6b7280;
+  --line:#e5e7eb; --accent:#4a7c70; --accent-soft:#eaf1ef;
+  --header:#34495e; --rest:#9aa5b1; --rest-bg:#f3f4f6;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); padding:20px; line-height:1.6; color:var(--ink); }
+.container { max-width:1100px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.05); }
+.header { background:var(--header); color:#fff; padding:30px 34px; }
+.header h1 { font-size:1.9em; font-weight:700; }
+.header p { font-size:.95em; opacity:.85; margin-top:4px; }
+.content { padding:30px 34px; }
+.section { margin-bottom:36px; }
+.section-title { font-size:1.35em; color:var(--ink); margin-bottom:16px; padding-bottom:8px; border-bottom:2px solid var(--line); }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; }
+.card { background:var(--accent-soft); padding:14px; border-radius:10px; text-align:center; }
+.card .v { font-size:1.5em; font-weight:700; color:var(--accent); }
+.card .l { color:var(--muted); font-size:.8em; margin-top:2px; }
+
+/* ===== 进度条 ===== */
+.progress-wrap { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.progress-bar { flex:1; height:12px; background:var(--rest-bg); border-radius:8px; overflow:hidden; }
+.progress-fill { height:100%; width:0%; background:var(--accent); border-radius:8px; transition:width .35s ease; }
+.progress-text { font-size:.85em; color:var(--muted); white-space:nowrap; }
+.reset-btn { border:1px solid var(--line); background:#fff; color:var(--muted); padding:6px 12px; border-radius:8px; font-size:.8em; cursor:pointer; }
+.reset-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ===== 七天横向时间轴（可交互） ===== */
+.week-scroll { overflow-x:auto; padding-bottom:6px; }
+.week-axis { display:flex; min-width:880px; position:relative; }
+.week-axis::before { content:""; position:absolute; top:16px; left:6%; right:6%; height:2px; background:var(--line); }
+.axis-node { flex:1; text-align:center; position:relative; z-index:1; }
+.axis-dot { width:34px; height:34px; border-radius:50%; background:var(--accent); color:#fff; margin:0 auto; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.8em; cursor:pointer; transition:transform .15s; }
+.axis-dot:hover { transform:scale(1.08); }
+.axis-node.rest .axis-dot { background:var(--rest); }
+.axis-node.today .axis-dot { box-shadow:0 0 0 4px var(--accent-soft); }
+.axis-label { margin-top:6px; font-size:.8em; color:var(--muted); cursor:pointer; }
+.axis-node.today .axis-label { color:var(--accent); font-weight:700; }
+
+.week-grid { display:flex; gap:10px; min-width:880px; margin-top:14px; }
+.day-col { flex:1; background:var(--card); border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:10px; padding:13px; min-height:280px; display:flex; flex-direction:column; }
+.day-col.rest { border-top-color:var(--rest); background:var(--rest-bg); }
+.day-col.today { box-shadow:0 0 0 2px var(--accent-soft); }
+.day-head { font-weight:700; color:var(--ink); font-size:1em; }
+.day-parts { font-size:.76em; color:var(--accent); margin:3px 0; font-weight:600; background:var(--accent-soft); display:inline-block; padding:2px 8px; border-radius:6px; }
+.day-col.rest .day-parts { color:var(--rest); background:var(--rest-bg); }
+.day-dur { font-size:.72em; color:var(--muted); margin-bottom:9px; }
+.ex-list { list-style:none; flex:1; }
+.ex-row { position:relative; padding:5px 0 5px 22px; font-size:.76em; line-height:1.35; color:#4b5563; border-bottom:1px dashed var(--line); }
+.ex-row:last-child { border-bottom:none; }
+.ex-row::before { content:""; position:absolute; left:4px; top:9px; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+.day-col.rest .ex-row::before { background:var(--rest); }
+.ex-row label { display:block; cursor:pointer; }
+.ex-row input[type=checkbox] { position:absolute; left:0; top:8px; width:14px; height:14px; accent-color:var(--accent); cursor:pointer; }
+.ex-row b { color:var(--ink); }
+.ex-row .muscle { display:inline-block; font-size:.82em; color:var(--accent); background:var(--accent-soft); padding:0 6px; border-radius:5px; margin-left:4px; }
+.day-col.rest .ex-row .muscle { color:var(--rest); background:var(--rest-bg); }
+.ex-row .sr { color:var(--muted); }
+.ex-row.done b, .ex-row.done .sr { text-decoration:line-through; opacity:.5; }
+.cue-toggle { font-size:.72em; color:var(--accent); cursor:pointer; user-select:none; margin-top:2px; display:inline-block; }
+.cue-toggle:hover { text-decoration:underline; }
+.cue { display:none; font-size:.74em; color:#5b6571; background:var(--accent-soft); padding:6px 8px; border-radius:6px; margin-top:4px; }
+.cue.show { display:block; }
+.rest-note { font-size:.8em; color:var(--rest); padding-top:4px; }
+
+.hint { color:var(--muted); font-size:.84em; margin-top:10px; }
+
+table { width:100%; border-collapse:collapse; margin-top:8px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+th { background:#f0f2f4; color:var(--ink); padding:10px; text-align:left; font-size:.88em; font-weight:600; }
+td { padding:9px 10px; border-top:1px solid var(--line); font-size:.86em; }
+tr:last-child td { border-bottom:none; }
+tfoot td { font-weight:700; background:var(--accent-soft); }
+
+/* 采购清单 */
+.shop { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+.shop-cat { background:var(--card); border:1px solid var(--line); padding:16px; border-radius:10px; border-top:3px solid var(--accent); }
+.shop-cat h4 { color:var(--ink); margin-bottom:10px; font-size:1em; }
+.shop-cat ul { list-style:none; }
+.shop-cat li { padding:6px 0; border-bottom:1px solid var(--line); font-size:.86em; display:flex; justify-content:space-between; align-items:baseline; }
+.shop-cat li:last-child { border-bottom:none; }
+.shop-cat li .amt { color:var(--accent); font-weight:600; font-size:.84em; white-space:nowrap; margin-left:8px; }
+
+.note { background:var(--accent-soft); border:1px solid #cfe0db; border-radius:10px; padding:18px; }
+.note h3 { color:var(--accent); margin-bottom:10px; font-size:1.1em; }
+.note li { padding:5px 0; padding-left:24px; position:relative; color:#374151; font-size:.88em; }
+.note li:before { content:"💡"; position:absolute; left:0; }
+.warn { background:#fdf3f2; border:1px solid #f3c9c5; border-radius:10px; padding:18px; }
+.warn h3 { color:#b4453d; margin-bottom:10px; font-size:1.1em; }
+.warn li { padding:5px 0; padding-left:24px; position:relative; color:#7a3b36; font-size:.88em; }
+.warn li:before { content:"⚠️"; position:absolute; left:0; }
+@media (max-width:768px){ .content{padding:16px;} .header{padding:22px;} .header h1{font-size:1.5em;} }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>增肌减脂训练计划</h1>
+<p>初级 · 健身房 · 4-5天/周 · 上下肢分化（Upper/Lower）· 身体重组（Recomp）· 含采购清单</p>
+</div>
+<div class="content">
+
+<div class="section">
+<h2 class="section-title">数据与目标（示例）</h2>
+<div class="cards">
+<div class="card"><div class="v">—</div><div class="l">体重 kg</div></div>
+<div class="card"><div class="v">—</div><div class="l">BMI</div></div>
+<div class="card"><div class="v">—</div><div class="l">BMR kcal</div></div>
+<div class="card"><div class="v">—</div><div class="l">TDEE kcal</div></div>
+<div class="card"><div class="v">2450*</div><div class="l">目标 kcal/天</div></div>
+<div class="card"><div class="v">~165g*</div><div class="l">蛋白质</div></div>
+</div>
+<p class="hint">＊示例目标值：按个人身体数据经 Mifflin-St Jeor 公式（BMR → TDEE × 活动系数 → 目标热量）计算。本页数值为占位示例，部署前请替换为自己的数据：目标热量 = TDEE −（减脂）或 +（增肌）约 300 kcal，蛋白质 1.6-2.2 g/kg。</p>
+</div>
+
+<div class="section">
+<h2 class="section-title">一周训练时间轴（上下肢分化 · 横向 · 可打卡）</h2>
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  <div class="progress-text" id="progText">本周 0 / 20 个动作</div>
+  <button class="reset-btn" id="resetBtn">重置本周打卡</button>
+</div>
+<div class="week-scroll">
+<div class="week-axis" id="weekAxis"></div>
+<div class="week-grid" id="weekGrid"></div>
+</div>
+<p class="hint">点击动作前的方框可打卡（自动保存在本机浏览器）；点「看要领」展开动作提示；点击上方日期圆点可跳到当天。训练日 4 天为刚需，周六为可选弱项加练 / 有氧。</p>
+</div>
+
+<div class="section">
+<h2 class="section-title">全天饮食（示例 2450 kcal）</h2>
+<table>
+<thead><tr><th>餐次</th><th>热量</th><th>蛋白</th><th>碳水</th><th>脂肪</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>早餐（沿用已有方案）</td><td>480</td><td>35</td><td>50</td><td>18</td><td>粤式高蛋白/快手/粥品</td></tr>
+<tr><td>午餐（新增）</td><td>~750</td><td>52</td><td>80</td><td>18</td><td>糙米+鸡胸+时蔬</td></tr>
+<tr><td>练前加餐</td><td>~250</td><td>18</td><td>30</td><td>5</td><td>酸奶+水果</td></tr>
+<tr><td>练后加餐</td><td>~270</td><td>25</td><td>35</td><td>3</td><td>乳清 1 勺+香蕉</td></tr>
+<tr><td>晚餐（沿用已有方案）</td><td>425</td><td>38</td><td>35</td><td>15</td><td>清蒸鱼/沙拉/白灼虾</td></tr>
+<tr><td>睡前（可选）</td><td>180-275</td><td>10-25</td><td>10-25</td><td>8-11</td><td>无糖酸奶/酪蛋白</td></tr>
+</tbody>
+<tfoot><tr><td>合计</td><td>≈2450</td><td>≈165</td><td>≈280-300</td><td>≈65-70</td><td>达标</td></tr></tfoot>
+</table>
+</div>
+
+<div class="section">
+<h2 class="section-title">分类采购清单（约 1 周量）</h2>
+<div class="shop">
+<div class="shop-cat">
+<h4>🥬 蔬菜类</h4>
+<ul>
+<li>西兰花<span class="amt">1 kg</span></li>
+<li>菜心<span class="amt">1 kg</span></li>
+<li>芥兰<span class="amt">500 g</span></li>
+<li>生菜<span class="amt">300 g</span></li>
+<li>番茄<span class="amt">1 kg</span></li>
+<li>黄瓜<span class="amt">500 g</span></li>
+<li>胡萝卜<span class="amt">300 g</span></li>
+</ul>
+</div>
+<div class="shop-cat">
+<h4>🍎 水果类</h4>
+<ul>
+<li>香蕉<span class="amt">15 根</span></li>
+<li>苹果<span class="amt">7 个</span></li>
+<li>牛油果<span class="amt">3 个</span></li>
+<li>柠檬<span class="amt">5 个</span></li>
+</ul>
+</div>
+<div class="shop-cat">
+<h4>🥩 肉类 / 蛋白</h4>
+<ul>
+<li>鸡蛋<span class="amt">30 个</span></li>
+<li>鸡胸肉 / 白切鸡<span class="amt">2 kg</span></li>
+<li>鲈鱼 / 皖鱼<span class="amt">1 kg</span></li>
+<li>虾<span class="amt">500 g</span></li>
+<li>瘦牛肉<span class="amt">500 g</span></li>
+<li>嫩豆腐<span class="amt">5 块</span></li>
+</ul>
+</div>
+<div class="shop-cat">
+<h4>🍚 主食类</h4>
+<ul>
+<li>燕麦片<span class="amt">500 g</span></li>
+<li>糙米<span class="amt">1.5 kg</span></li>
+<li>全麦面包<span class="amt">1 袋</span></li>
+<li>紫薯<span class="amt">500 g</span></li>
+<li>藜麦<span class="amt">300 g</span></li>
+</ul>
+</div>
+<div class="shop-cat">
+<h4>🥛 乳制品 / 补剂</h4>
+<ul>
+<li>牛奶 / 无糖豆浆<span class="amt">2 L</span></li>
+<li>无糖酸奶<span class="amt">1.5 kg</span></li>
+<li>乳清蛋白粉<span class="amt">1 罐（500g）</span></li>
+</ul>
+</div>
+<div class="shop-cat">
+<h4>🧂 调料 / 脂肪 / 坚果</h4>
+<ul>
+<li>橄榄油<span class="amt">1 瓶</span></li>
+<li>芝麻油<span class="amt">1 瓶</span></li>
+<li>杏仁 / 核桃<span class="amt">200 g</span></li>
+<li>花生米<span class="amt">200 g</span></li>
+<li>黑胡椒 / 姜葱蒜 / 酱油<span class="amt">少量</span></li>
+</ul>
+</div>
+</div>
+<p class="hint">清单由「减脂增肌饮食计划（早+晚）」食材，叠加本计划新增的午餐（糙米/鸡胸/时蔬）与训练加餐（酸奶/苹果/乳清/香蕉）合并得出，按每周 7 天估算。</p>
+</div>
+
+<div class="section">
+<div class="note">
+<h3>执行要点</h3>
+<ul>
+<li>渐进超负荷：每 2 周加重 2.5-5% 或每组 +1 次</li>
+<li>每周 2-3 次 LISS 有氧 20-30 min，助减脂不伤恢复</li>
+<li>睡眠 7-8 小时/晚；每周固定时间称重 + 量围度</li>
+<li>前 2 周以动作标准 + 找重量为主</li>
+<li>每 6-8 周主动 Deload（降 40% 容量一周）</li>
+</ul>
+</div>
+</div>
+
+<div class="section">
+<div class="warn">
+<h3>注意事项</h3>
+<ul>
+<li>本计划不替代医疗建议；持续疼痛请停练就医</li>
+<li>掉秤 &gt;1 kg/周 说明缺口过大，需加碳水</li>
+<li>连续 2 周体重无变化且饮食合规 → 碳水 -20g 或 LISS +1 次</li>
+<li>平台超 4 周 / 持续疲劳 → 触发 Deload</li>
+</ul>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+// ===== 上下肢分化计划数据（每天具体部位 + 5 个核心动作） =====
+const WEEK = [
+  { day:"周一", label:"一", name:"上肢 · 推", parts:"胸 + 肩前束 + 三头", dur:"60-70 min", rest:false,
+    ex:[
+      {n:"杠铃卧推", m:"胸大肌", s:"4", r:"6-8", c:"肩胛后缩下沉，小臂垂直地面，肘部 45-60° 不外展 90°"},
+      {n:"上斜哑铃卧推", m:"胸上束", s:"3", r:"8-10", c:"哑铃下放至锁骨两侧，不弹胸，慢起慢落"},
+      {n:"坐姿哑铃肩推", m:"三角肌前束", s:"3", r:"8-10", c:"核心收紧不后仰，过头不锁死肘关节"},
+      {n:"绳索三头下压", m:"肱三头肌", s:"3", r:"12-15", c:"大臂贴紧身体，只动前臂，不耸肩"},
+      {n:"哑铃侧平举", m:"三角肌中束", s:"3", r:"12-15", c:"小拇指略高，肘微屈，不靠甩借力"}
+    ]},
+  { day:"周二", label:"二", name:"下肢 · 股四主导", parts:"股四头肌 + 小腿", dur:"70-75 min", rest:false,
+    ex:[
+      {n:"杠铃深蹲", m:"股四/臀", s:"4", r:"6-8", c:"膝随脚尖不内扣，大腿至少平行，不圆背"},
+      {n:"腿举", m:"股四头肌", s:"3", r:"10-12", c:"脚踩踏板中下部，膝不内扣，不彻底锁死"},
+      {n:"保加利亚分腿蹲", m:"股四/臀", s:"3", r:"8-10/腿", c:"重心在前脚脚跟，躯干微前倾，后脚搭凳"},
+      {n:"腿屈伸", m:"股四头肌", s:"3", r:"12-15", c:"顶峰收缩 1 秒，控制回放不放任"},
+      {n:"站姿提踵", m:"小腿(腓肠肌)", s:"3", r:"15-20", c:"全程拉伸+收缩，慢起慢落"}
+    ]},
+  { day:"周三", label:"三", name:"休息", parts:"恢复日", dur:"可选 20 min 轻有氧", rest:true,
+    ex:[{n:"完全休息 或 轻有氧（快走/椭圆机）", m:"恢复", s:"", r:"", c:""}] },
+  { day:"周四", label:"四", name:"上肢 · 拉", parts:"背 + 二头", dur:"60-70 min", rest:false,
+    ex:[
+      {n:"引体向上 / 高位下拉", m:"背阔肌", s:"4", r:"6-10", c:"肩胛先下沉再拉，拉向锁骨而非单纯手臂"},
+      {n:"杠铃俯身划船", m:"背/中下斜方", s:"3", r:"8-10", c:"背挺直髋后推，拉向肚脐，不甩"},
+      {n:"坐姿绳索划船", m:"中背/菱形肌", s:"3", r:"10-12", c:"挺胸沉肩，肩胛后缩夹紧，回放控制"},
+      {n:"面拉 Face Pull", m:"三角肌后束", s:"3", r:"15", c:"绳向外拉至面部，肘往后，护肩健康"},
+      {n:"哑铃二头弯举", m:"肱二头肌", s:"3", r:"12-15", c:"大臂固定贴身，不借力甩，顶峰停顿"}
+    ]},
+  { day:"周五", label:"五", name:"下肢 · 臀/腘绳主导", parts:"臀 + 腘绳肌 + 小腿", dur:"70-75 min", rest:false,
+    ex:[
+      {n:"罗马尼亚硬拉 RDL", m:"腘绳/臀", s:"4", r:"8-10", c:"微屈膝髋后推，杠铃贴腿下滑，背挺直"},
+      {n:"臀冲 Hip Thrust", m:"臀大肌", s:"3", r:"8-10", c:"下巴微收，顶髋至高点用力夹臀"},
+      {n:"俯卧腿弯举", m:"腘绳肌", s:"3", r:"12-15", c:"骨盆贴垫不抬，慢放不弹"},
+      {n:"侧弓步", m:"臀中肌", s:"3", r:"10-12/侧", c:"屈膝侧腿下蹲，躯干直立，另一侧腿伸直"},
+      {n:"站姿提踵", m:"小腿(腓肠肌)", s:"3", r:"15-20", c:"全程拉伸+收缩，慢起慢落"}
+    ]},
+  { day:"周六", label:"六", name:"休息 / 核心+有氧", parts:"可选弱项加练", dur:"20-30 min", rest:true,
+    ex:[{n:"完全休息 或 核心循环+LISS 有氧", m:"可选", s:"", r:"", c:""}] },
+  { day:"周日", label:"日", name:"休息", parts:"恢复日", dur:"—", rest:true,
+    ex:[{n:"完全休息 · 睡眠 7-8h", m:"恢复", s:"", r:"", c:""}] }
+];
+
+const STORE_KEY = "fit_ul_2026_v1";
+function loadDone(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY))||{}; }catch(e){ return {}; } }
+function saveDone(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); }catch(e){} }
+
+let done = loadDone();
+const todayIdx = (new Date().getDay()+6)%7; // 周一=0
+
+function render(){
+  const axis = document.getElementById("weekAxis");
+  const grid = document.getElementById("weekGrid");
+  axis.innerHTML=""; grid.innerHTML="";
+  let total=0, checked=0;
+
+  WEEK.forEach((d,di)=>{
+    // 轴线节点
+    const node = document.createElement("div");
+    node.className = "axis-node" + (d.rest?" rest":"") + (di===todayIdx?" today":"");
+    const shortParts = d.rest ? "休息" : d.parts.split(" + ")[0].replace("下肢 · ","").replace("上肢 · ","");
+    node.innerHTML = `<div class="axis-dot">${d.label}</div><div class="axis-label">${d.day} · ${shortParts}</div>`;
+    node.addEventListener("click", ()=>{ document.getElementById("day-"+di).scrollIntoView({behavior:"smooth",block:"center"}); });
+    axis.appendChild(node);
+
+    // 当天卡片
+    const col = document.createElement("div");
+    col.className = "day-col" + (d.rest?" rest":"") + (di===todayIdx?" today":"");
+    col.id = "day-"+di;
+    let head = `<div class="day-head">${d.name}</div>`;
+    if(d.rest){ head += `<div class="day-parts">${d.parts}</div><div class="day-dur">${d.dur}</div>`; }
+    else { head += `<div class="day-parts">${d.parts}</div><div class="day-dur">${d.dur} · 5 个动作</div>`; }
+    col.innerHTML = head + `<ul class="ex-list"></ul>`;
+    const ul = col.querySelector(".ex-list");
+
+    if(d.rest){
+      d.ex.forEach(e=>{
+        const li=document.createElement("li"); li.className="ex-row rest-note"; li.textContent=e.n; ul.appendChild(li);
+      });
+    } else {
+      d.ex.forEach((e,ei)=>{
+        const key = di+"-"+ei;
+        const isDone = !!done[key];
+        total++; if(isDone) checked++;
+        const li=document.createElement("li");
+        li.className="ex-row"+(isDone?" done":"");
+        li.innerHTML = `
+          <input type="checkbox" ${isDone?"checked":""}>
+          <label><b>${e.n}</b><span class="muscle">${e.m}</span><br><span class="sr">${e.s} × ${e.r}</span></label>
+          ${e.c?`<span class="cue-toggle">看要领</span><div class="cue">${e.c}</div>`:""}`;
+        const cb = li.querySelector("input");
+        cb.addEventListener("change", ()=>{
+          if(cb.checked){ done[key]=1; li.classList.add("done"); }
+          else { delete done[key]; li.classList.remove("done"); }
+          saveDone(done); updateProgress();
+        });
+        const tog = li.querySelector(".cue-toggle");
+        if(tog){ tog.addEventListener("click", ()=>{ li.querySelector(".cue").classList.toggle("show"); }); }
+        ul.appendChild(li);
+      });
+    }
+    grid.appendChild(col);
+  });
+  updateProgress(total, checked);
+}
+
+function updateProgress(total, checked){
+  if(total===undefined){ total=0; checked=0;
+    document.querySelectorAll(".ex-row input[type=checkbox]").forEach(cb=>{ total++; if(cb.checked) checked++; });
+  }
+  const pct = total? Math.round(checked/total*100):0;
+  document.getElementById("progFill").style.width = pct+"%";
+  document.getElementById("progText").textContent = `本周 ${checked} / ${total} 个动作`;
+}
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  done={}; saveDone(done); render();
+});
+
+render();
+</script>
+</body>
+</html>
